@@ -1100,7 +1100,7 @@ const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAAC
 function unlockAudio(){if(AUD)return;try{AUD=new Audio();AUD.src=SILENT;const p=AUD.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function setV(st){VSTAT=st;const b=document.querySelector('.say');if(b){b.classList.toggle('busy',st==='load');b.classList.toggle('off',st==='err'||st==='quota')}const n=document.getElementById('vnote');if(n){n.hidden=!(st==='err'||st==='quota');n.textContent=tr(st==='quota'?T('Suara cikgu sedang berehat sekejap. Cuba tekan 🔊 sebentar lagi.','The teacher’s voice is taking a short break. Try 🔊 again soon.'):T('Suara tidak dapat dimuatkan. Semak sambungan internet.','Voice can’t load. Check your internet connection.'))}}
 async function sha256(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
-const AUDV='ea4c28d0f5';
+const AUDV='d0d6f43419';
 function ttsUrl(text,v){const k=v+ST.lang+text;if(TTSC.has(k))return TTSC.get(k);
   // Suara hanya dari storan (fail MP3 yang dah dijana & disemak). App TIDAK menjana suara semasa murid bermain,
   // jadi berapa ramai pengguna pun, tiada had kadar Google & tiada menunggu.
@@ -1259,8 +1259,74 @@ function makeSet(gens,n,min){ // n soalan berbeza; jika ruang soalan kecil, hany
 const BANK_N=20,BANK_V='b2',BANKC={};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hstr(x){let h=2166136261;for(const c of x){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
-function stageBank(id,s){const b=BAB[id],sk=b.st[s]&&b.st[s].sk!=null?b.st[s].sk:s,k=id+'|'+sk;if(BANKC[k])return BANKC[k];const R=Math.random;Math.random=rng(hstr(BANK_V+'|'+k));itemDeckReset();
-  try{BANKC[k]=makeSet(()=>b.st[s],BANK_N,STAGE_Q).map((q,i)=>(q.vo=i%2?'m':'f',q.bk=k+'|'+i,q))}finally{Math.random=R}return BANKC[k]}
+// Pembetulan Bab 2 selepas bank dijana, mengikut kunci tahap dan nombor dalam tahap.
+const T1B2_REVISIONS = {
+  k1: {
+    3: { choice: ['3 + 4 = 7', '3 + 2 = 5'] },
+    5: { choice: ['5 + 4 = 9', '3 + 4 = 7'] },
+    18: { icon: ['hat', 'apple'], text: T('Ada 7 epal dan 1 epal. Berapakah jumlah epal?', 'There are 7 apples and 1 more apple. How many apples are there altogether?') },
+  },
+  k2: {
+    17: { icon: ['bus', 'ball'], text: T('Ada 8 bola. Priya mengambil 6 bola. Berapakah bola yang tinggal?', 'There are 8 balls. Priya takes 6 balls. How many balls are left?') },
+    18: { icon: ['balloon', 'apple'], text: T('Berapakah beza antara bilangan epal dengan bilangan telefon?', 'What is the difference between the number of apples and phones?') },
+    20: { icon: ['plane', 'umbrella'], text: T('Ada 5 payung. Kavitha mengambil 1 payung. Berapakah payung yang tinggal?', 'There are 5 umbrellas. Kavitha takes 1 umbrella. How many umbrellas are left?') },
+  },
+  k3: {
+    3: { text: T("Daripada 72, berapakah yang perlu ditolak supaya tinggal 17?", "How much must be subtracted from 72 to leave 17?") },
+    4: { text: T("Aiman ada 20 pemadam. Sarah ada 28 lebih. Berapakah pemadam Sarah?", "Aiman has 20 erasers. Sarah has 28 more than Aiman. How many erasers does Sarah have?") },
+    5: { text: T('Jun Wei ada 27 kereta mainan. Selepas menerima hadiah daripada Kumari, jumlahnya 38. Berapakah kereta mainan yang diberi?', 'Jun Wei has 27 toy cars. After Kumari gives him some, he has 38. How many toy cars does Kumari give him?') },
+    8: { text: T("Dina ada 95 pembaris. Amir ada 13 kurang. Berapakah pembaris Amir?", "Dina has 95 rulers. Amir has 13 fewer than Dina. How many rulers does Amir have?") },
+    9: { text: T("Ravi ada 20 limau. Nurul memberi 23 lagi kepada Ravi. Berapakah jumlahnya?", "Ravi has 20 oranges. Nurul gives Ravi 23 more. How many does Ravi have altogether?") },
+    11: { text: T("Dayang ada 70 pelekat. Dayang memberi 49 kepada Priya. Berapakah baki pelekat Dayang?", "Dayang has 70 stickers and gives 49 to Priya. How many stickers does Dayang have left?") },
+    12: { text: T("Hana ada 73 bola. Aisyah ada 29 kurang. Berapakah bola Aisyah?", "Hana has 73 balls. Aisyah has 29 fewer. How many balls does Aisyah have?") },
+    13: { text: T("Zaki ada 13 manik. Zura ada 15 lebih. Berapakah manik Zura?", "Zaki has 13 beads. Zura has 15 more. How many beads does Zura have?") },
+    14: { text: T("Lina menambah biskut Faiz daripada 16 kepada 31. Berapakah biskut yang Lina beri?", "Lina increases Faiz's biscuits from 16 to 31. How many biscuits does Lina give him?") },
+    15: { text: T("Muthu ada 46 bendera merah dan 47 bendera biru. Berapakah jumlahnya?", "Muthu has 46 red flags and 47 blue flags. How many flags altogether?") },
+    16: { text: T("Ravi menambah 33 pensel kepada 63 pensel Maya. Berapakah jumlahnya?", "Ravi adds 33 pencils to Maya's 63 pencils. How many pencils are there altogether?") },
+    17: { text: T("Jun Wei ada 67 kad dan memberi 16 kepada Lina. Berapakah baki kad Jun Wei?", "Jun Wei has 67 cards and gives 16 to Lina. How many cards does Jun Wei have left?") },
+    18: { text: T("Kumari memberi epal kepada Ali. Daripada 38, tinggal 26. Berapakah bahagian Ali?", "Kumari gives some apples to Ali. Of the 38 apples, 26 remain. How many apples does Ali get?") },
+    19: { text: T("Samir ada 25 butang. Selvi ada 17 kurang. Berapakah butang Selvi?", "Samir has 25 buttons. Selvi has 17 fewer. How many buttons does Selvi have?") },
+    20: { text: T("Arif ada 41 klip kertas merah dan 21 klip kertas biru. Berapakah jumlahnya?", "Arif has 41 red paper clips and 21 blue paper clips. How many paper clips altogether?") },
+  },
+  k4: {
+    5: { text: T("Farah memberi 12 pisang sama rata kepada 3 kawan. Berapakah pisang untuk setiap kawan?", "Farah shares 12 bananas equally among 3 friends. How many bananas does each friend receive?") },
+    6: { text: T("Danish memberi 15 oren kepada 3 kawan sama rata. Berapakah bahagian setiap kawan?", "Danish shares 15 oranges equally among 3 friends. How many oranges does each friend receive?") },
+    14: { text: T("Aisyah memberi 6 kek cawan sama rata kepada 2 kawan. Berapakah kek cawan untuk setiap kawan?", "Aisyah shares 6 cupcakes equally among 2 friends. How many cupcakes does each friend receive?") },
+    15: { icon: ['plane', 'pencil'] },
+    20: { text: T("Priya memberi 6 bunga sama rata kepada 2 kawan. Berapakah bunga untuk setiap kawan?", "Priya shares 6 flowers equally among 2 friends. How many flowers does each friend receive?") },
+  },
+};
+function reviseT1B2Question(question, revision) {
+  if (revision.text) question.q = revision.text;
+  if (revision.icon) {
+    const [oldIcon, newIcon] = revision.icon;
+    question.vis = question.vis.replaceAll(`href="#i-${oldIcon}"`, `href="#i-${newIcon}"`);
+  }
+  if (revision.choice) {
+    const [oldChoice, newChoice] = revision.choice;
+    question.opts = question.opts.map(choice => choice === oldChoice ? newChoice : choice);
+  }
+  return question;
+}
+function stageBank(id,s){
+  const b=BAB[id],sk=b.st[s]&&b.st[s].sk!=null?b.st[s].sk:s,k=id+'|'+sk;
+  if(BANKC[k])return BANKC[k];
+  const originalRandom=Math.random;
+  Math.random=rng(hstr(BANK_V+'|'+k));
+  itemDeckReset();
+  try{
+    const revisions=id==='t1b2'?T1B2_REVISIONS[sk]:null;
+    BANKC[k]=makeSet(()=>b.st[s],BANK_N,STAGE_Q).map((question,i)=>{
+      question.vo=i%2?'m':'f';
+      question.bk=k+'|'+i;
+      const revision=revisions?.[i+1];
+      return revision?reviseT1B2Question(question,revision):question;
+    });
+  }finally{
+    Math.random=originalRandom;
+  }
+  return BANKC[k];
+}
 const cloneQ=q=>JSON.parse(JSON.stringify(q));
 function pickBank(pools,n){ // pools: senarai bank; selang-seli suara f/m
   const used=new Set(),out=[];
@@ -1337,7 +1403,7 @@ const SMK={};function semakView(id){const b=BAB[id];if(!b){app.innerHTML='<p sty
       .catch(er=>{btn.textContent=er&&er.message==='NONE'?'❌ Belum ada suara':'⚠️ Cuba lagi';btn.style.background=er&&er.message==='NONE'?'#9aa6bf':'#e5484d'})}}
 {const m=location.search.match(/[?&]semak=(t\db\d+)/);if(m)semakView(m[1]);else{render();setTimeout(flushPending,3000)}}
 /* Kemas kini automatik: jika versi baru diterbitkan, muat semula app (bukan semasa murid sedang menjawab) */
-if(!/jsdom/i.test(navigator.userAgent)){const BUILD='ea4c28d0f5';let busy=false;
+if(!/jsdom/i.test(navigator.userAgent)){const BUILD='d0d6f43419';let busy=false;
  const chk=async()=>{if(busy||location.search.includes('semak')||(V&&V.v==='play'))return;busy=true;
   try{const r=await fetch('ver.txt?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.text()).trim();if(v&&v!==BUILD&&/^[0-9a-f]{10}$/.test(v))location.reload()}}catch(e){}busy=false};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,120000);setTimeout(chk,4000)}
