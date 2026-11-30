@@ -341,6 +341,79 @@ function reviseT1B2Question(question, revision) {
   }
   return question;
 }
+// Ayat BM yang disemak untuk bank Tahun 1, mengikut bab, kunci tahap dan nombor soalan.
+const BM_TAHUN_1 = {
+  t1b2: {
+    k1: {
+      2: "Ada 2 ekor ikan. Kemudian, datang lagi 2 ekor ikan. Berapa ekor ikan yang ada sekarang?",
+      6: "Ada 4 biji cawan dan 1 biji lagi. Berapakah jumlah cawan?",
+      7: "Ada 3 potong tembikai dan 5 potong lagi. Berapa potong tembikai semuanya?",
+      8: "Ada 4 buah bas dan 2 buah lagi. Berapakah jumlah bas?",
+      9: "Ada 4 ekor burung. Kemudian, datang lagi 3 ekor burung. Berapa ekor burung yang ada sekarang?",
+      11: "Ada 7 buah topi dan 3 buah lagi. Berapakah jumlah topi?",
+      13: "Ada 7 ekor siput. Kemudian, datang lagi 2 ekor siput. Berapa ekor siput yang ada sekarang?",
+      15: "Ada 2 biji mangga dan 1 biji lagi. Berapakah jumlah mangga?",
+      16: "Ada 5 buah basikal dan 4 buah lagi. Berapakah jumlah basikal?",
+      17: "Ada 6 kon aiskrim dan 1 kon lagi. Berapa kon aiskrim semuanya?",
+      18: "Ada 7 biji epal dan 1 biji lagi. Berapakah jumlah epal?",
+      19: "Ada 2 ekor kucing. Kemudian, datang lagi 3 ekor kucing. Berapa ekor kucing yang ada sekarang?",
+      20: "Ada 3 buah kereta dalam setiap kumpulan. Berapakah jumlah kereta dalam kedua-dua kumpulan?",
+    },
+    k2: {
+      1: "Ada 9 ekor arnab. Seekor arnab pergi. Berapa ekor arnab yang tinggal?",
+      3: "Ada 5 biji belon. Ali mengambil 2 biji belon. Berapa biji belon yang tinggal?",
+      5: "Berapakah beza antara bilangan kasut dengan bilangan daun?",
+      7: "Ada 6 buah buku. Priya mengambil 2 buah buku. Berapa buah buku yang tinggal?",
+      14: "Berapakah beza antara bilangan pisang dengan bilangan katak?",
+      15: "Ada 10 biji strawberi. Jun Wei makan sebiji strawberi. Berapa biji strawberi yang tinggal?",
+      16: "Ada 9 ekor itik. Kemudian, 2 ekor itik pergi. Berapa ekor itik yang tinggal?",
+      17: "Ada 8 biji bola. Priya mengambil 6 biji bola. Berapa biji bola yang tinggal?",
+      19: "Ada 5 batang pensel. Hana mengambil 2 batang pensel. Berapa batang pensel yang tinggal?",
+      20: "Ada 5 kaki payung. Kavitha mengambil sekaki payung. Berapa kaki payung yang tinggal?",
+    },
+    k3: {
+      4: "Aiman ada 20 ketul pemadam. Sarah ada 28 ketul lebih. Berapakah jumlah pemadam Sarah?",
+      5: "Jun Wei ada 27 buah kereta mainan. Kumari memberi beberapa buah kepada Jun Wei. Kini jumlahnya 38. Berapakah yang Kumari beri?",
+      6: "Arif ada 31 biji belon dan Ali ada 25 biji belon. Berapakah beza bilangan belon mereka?",
+      8: "Dina ada 95 batang pembaris. Amir ada 13 batang kurang. Berapakah jumlah pembaris Amir?",
+      9: "Ravi ada 20 biji limau. Nurul memberi 23 biji lagi kepada Ravi. Berapakah jumlah limau Ravi?",
+      10: "Siti ada 44 biji guli merah dan 30 biji guli biru. Berapakah jumlah guli Siti?",
+      11: "Dayang ada 70 keping pelekat. Dayang memberi 49 keping kepada Priya. Berapakah baki pelekat Dayang?",
+      12: "Hana ada 73 biji bola. Aisyah ada 29 biji kurang. Berapakah jumlah bola Aisyah?",
+      13: "Zaki ada 13 butir manik. Zura ada 15 butir lebih. Berapakah jumlah manik Zura?",
+      14: "Lina memberi biskut kepada Faiz. Bilangan biskut Faiz naik daripada 16 kepada 31 keping. Berapa keping yang diberi?",
+      15: "Muthu ada 46 helai bendera merah dan 47 helai bendera biru. Berapakah jumlah bendera Muthu?",
+      16: "Maya ada 63 batang pensel. Ravi memberi 33 batang lagi kepada Maya. Berapakah jumlah pensel Maya?",
+      17: "Jun Wei ada 67 keping kad. Jun Wei memberi 16 keping kepada Lina. Berapakah baki kad Jun Wei?",
+      18: "Kumari ada 38 biji epal. Selepas memberi epal kepada Ali, baki epalnya 26 biji. Berapakah yang diterima Ali?",
+      19: "Samir ada 25 butir butang. Selvi ada 17 butir kurang. Berapakah jumlah butang Selvi?",
+      20: "Arif ada 41 klip kertas merah dan 21 klip kertas biru. Berapakah jumlah klip kertas Arif?",
+    },
+    k4: {
+      3: "Ada 3 kumpulan lebah. Setiap kumpulan ada 2 ekor lebah. Berapa ekor lebah semuanya?",
+      4: "Ada 5 kumpulan bola. Setiap kumpulan ada 5 biji bola. Berapa biji bola semuanya?",
+      5: "Farah mengagihkan 12 biji pisang sama rata kepada 3 orang kawan. Berapa biji untuk setiap kawan?",
+      6: "Danish mengagihkan 15 biji oren sama rata kepada 3 orang kawan. Berapa biji untuk setiap kawan?",
+      8: "Ada 2 kumpulan cawan. Setiap kumpulan ada 10 biji cawan. Berapa biji cawan semuanya?",
+      11: "Ada 2 kumpulan kapal terbang mainan. Setiap kumpulan ada 5 buah. Berapa buah kapal terbang mainan semuanya?",
+      13: "Ada 3 kumpulan rambutan. Setiap kumpulan ada 5 biji rambutan. Berapa biji rambutan semuanya?",
+      14: "Aisyah mengagihkan 6 biji kek cawan sama rata kepada 2 orang kawan. Berapa biji untuk setiap kawan?",
+      17: "Ada 4 kumpulan kon aiskrim. Setiap kumpulan ada 10 kon. Berapa kon aiskrim semuanya?",
+      20: "Priya mengagihkan 6 kuntum bunga sama rata kepada 2 orang kawan. Berapa kuntum untuk setiap kawan?",
+    },
+  },
+  t1b1: {
+    4: {
+      3: "Priya ada 84 biji bola. Kavitha ada 93 biji bola. Siapakah yang mempunyai bola paling sedikit?",
+      8: "Nurul ada 95 keping kad. Arif ada 83 keping kad. Siapakah yang mempunyai kad paling sedikit?",
+      10: "Danish ada 94 kuntum bunga. Ali ada 72 kuntum bunga. Siapakah yang mempunyai lebih banyak bunga?",
+      14: "Muthu ada 16 batang pensel. Jun Wei ada 36 batang pensel. Siapakah yang mempunyai lebih banyak pensel?",
+      15: "Hana ada 38 buah kereta mainan. Mei Ling ada 52 buah kereta mainan. Siapakah yang mempunyai kereta mainan paling sedikit?",
+      16: "Wei Jie ada 53 butir manik. Siti ada 14 butir manik. Siapakah yang mempunyai lebih banyak manik?",
+      19: "Aiman ada 86 biji epal. Aisyah ada 36 biji epal. Siapakah yang mempunyai lebih banyak epal?",
+    },
+  },
+};
 function stageBank(id,s){
   const b=BAB[id],sk=b.st[s]&&b.st[s].sk!=null?b.st[s].sk:s,k=id+'|'+sk;
   if(BANKC[k])return BANKC[k];
@@ -349,11 +422,15 @@ function stageBank(id,s){
   itemDeckReset();
   try{
     const revisions=id==='t1b2'?T1B2_REVISIONS[sk]:null;
+    const teksBM=BM_TAHUN_1[id]?.[sk];
     BANKC[k]=makeSet(()=>b.st[s],BANK_N,STAGE_Q).map((question,i)=>{
       question.vo=i%2?'m':'f';
       question.bk=k+'|'+i;
       const revision=revisions?.[i+1];
-      return revision?reviseT1B2Question(question,revision):question;
+      if(revision)reviseT1B2Question(question,revision);
+      const ayat=teksBM?.[i+1];
+      if(ayat)question.q=T(ayat,question.q.en);
+      return question;
     });
   }finally{
     Math.random=originalRandom;
