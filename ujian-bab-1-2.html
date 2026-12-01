@@ -209,7 +209,7 @@ h3{font-size:22px;margin:18px 0 8px;color:var(--c)}
 .pad-piece{padding:2px;min-width:0;width:100%;aspect-ratio:1;background:#fff;border:1px solid #a9b9d2;border-radius:8px;cursor:pointer}
 .pad-piece:focus-visible{outline:3px solid #1565ad}.pad-piece[aria-pressed=true]{outline:3px solid #1565ad;background:#e5f4ff}.pad-piece:disabled{cursor:default}
 .pad-piece svg{display:block;width:100%;height:100%}.pad-piece.paired{aspect-ratio:1/1.4;display:grid;grid-template-rows:1fr 1fr;background:#e5f5e8}.pad-piece.paired svg{min-height:0}
-.pad-hint{font-size:.85rem;margin:4px 0;color:#33486b}
+.pad-scene{flex-direction:column;align-items:stretch;padding-inline:0}.pad-scene .pad-cups{width:72%}.pad-scene .pad-plates{width:100%;align-items:center}.pad-scene .pad-piece{min-height:38px}.pad-scene .pad-piece.paired{aspect-ratio:1;position:relative;display:block}.pad-scene .pad-piece.paired svg{position:absolute;left:5%;width:90%;height:62%}.pad-scene .pad-piece.paired svg:first-child{top:2%;z-index:1}.pad-scene .pad-piece.paired svg:last-child{bottom:2%}.pad-hint{font-size:.85rem;margin:4px 0;color:#33486b}
 </style>
 </head>
 <body>
@@ -1446,7 +1446,7 @@ function extraBankQuestion(id,s){
   const target=EXTRA_STAGE.findIndex(([bab,stage])=>id===bab&&s===stage);
   if(target<0)return null;
   const extra=[
-    {q:T('Jika setiap cawan dipadankan dengan satu piring, berapa buah piring yang tidak berpasangan?','If each cup is paired with one saucer, how many saucers are left unpaired?'),
+    {q:T('Padankan setiap cawan dengan satu piring. Berapa buah piring yang tidak berpasangan?','If each cup is paired with one saucer, how many saucers are left unpaired?'),
       opts:['1 buah piring','2 buah piring','3 buah piring','4 buah piring'],ans:1,match:true},
     {q:T('Kira layang-layang dalam gambar. Pilih angka dan perkataan yang sepadan.','Count the kites. Choose the matching numeral and number word.'),
       opts:[T('5 — lima','5 — five'),T('6 — enam','6 — six'),T('7 — tujuh','7 — seven'),T('9 — sembilan','9 — nine')],ans:1,
@@ -1474,8 +1474,8 @@ function cupScene(q,index,done){
     const paired=Object.hasOwn(state.links,i);
     return `<button type="button" class="pad-piece${paired?' paired':''}" data-a="padanan" data-kind="saucer" data-i="${i}" aria-label="Piring ${i+1}${paired?', sudah dipadankan':''}" ${paired||done?'disabled':''}>${paired?draw('cup'):''}${draw('saucer')}</button>`;
   }).join('');
-  const hint=paired.length===5?'Semua cawan sudah dipadankan.':state.cup!==null?'Sekarang pilih satu piring.':'Untuk buat padanan, pilih satu cawan, kemudian satu piring.';
-  return `<div class="vbox"><p class="pad-hint" role="status">${done?'':hint}</p><div class="pad-cups">${cups}</div><div class="pad-plates">${plates}</div></div>`;
+  const hint=paired.length===5?'Semua cawan sudah dipadankan.':state.cup!==null?'Sekarang pilih satu piring.':'Tekan satu cawan, kemudian tekan satu piring.';
+  return `<div class="vbox pad-scene"><p class="pad-hint" role="status">${done?'':hint}</p><div class="pad-cups">${cups}</div><div class="pad-plates">${plates}</div></div>`;
 }
 function matchCup({kind,i}){
   if(V.v!=='play'||V.view!==V.i||V.rec[V.i]||!V.qs[V.i].match)return;
