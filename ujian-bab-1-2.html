@@ -1091,7 +1091,7 @@ const starRow=(n,max=3)=>`<span class="stars" aria-label="${n}/${max}">${[...Arr
 
 /* ---------- bunyi ---------- */
 let AC;
-function beep(kind){if(!ST.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const N=kind==='ok'?[660,880]:[523,659,784,1047],t0=AC.currentTime;
+function beep(kind){if(!ST.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{});if(kind==='wrong'){const start=AC.currentTime,tone=AC.createOscillator(),volume=AC.createGain();tone.type='triangle';tone.frequency.setValueAtTime(185,start);tone.frequency.linearRampToValueAtTime(145,start+.15);volume.gain.setValueAtTime(.0001,start);volume.gain.exponentialRampToValueAtTime(.095,start+.012);volume.gain.setValueAtTime(.075,start+.14);volume.gain.exponentialRampToValueAtTime(.0001,start+.2);tone.connect(volume).connect(AC.destination);tone.start(start);tone.stop(start+.21);return;}const N=kind==='ok'?[660,880]:[523,659,784,1047],t0=AC.currentTime;
   N.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=t0+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
 
 /* ---------- suara (Gemini TTS melalui Supabase, cache) ---------- */
@@ -1713,7 +1713,7 @@ function startQuiz(id){const b=BAB[id],order=shuf([...b.st.keys()]);const tl=(b.
 function startTimer(){stopTimer();const t=++tok;let last=Date.now();timer=setInterval(()=>{if(t!==tok)return;const now=Date.now();V.left-=now-last;last=now;const el=document.getElementById('tb');if(el)el.style.width=Math.max(0,100*V.left/V.tl)+'%';if(V.left<=0){stopTimer();answer(-1)}},100)}
 function answer(k){
   if(V.v!=='play'||V.picked!=null||V.view!==V.i)return;stopTimer();stopVoice();const q=V.qs[V.i],ok=k===q.ans;V.picked=k;V.right=ok;let last=0;
-  if(ok){V.ok++;V.streak++;if(V.mode==='quiz'){last=100+Math.round(50*Math.max(0,V.left)/V.tl)+Math.min(50,10*(V.streak-1));V.score+=last}beep('ok')}else V.streak=0;
+  if(ok){V.ok++;V.streak++;if(V.mode==='quiz'){last=100+Math.round(50*Math.max(0,V.left)/V.tl)+Math.min(50,10*(V.streak-1));V.score+=last}beep('ok')}else{V.streak=0;if(k>=0)beep('wrong')}
   V.rec[V.i]={picked:k,right:ok,fb:ok?pick(OKW):T('Jawapan tidak betul.','That answer is incorrect.'),last};render();
 }
 function next(){if(V.v!=='play')return;stopVoice();
