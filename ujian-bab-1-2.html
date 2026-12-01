@@ -1209,7 +1209,7 @@ function backOf(){const v=V.v;if(v==='bab'||v==='ujianBaharu')return['ujianBab12
 
 /* ---------- paparan ---------- */
 const VIEWS={
- ujianBab12:()=>`<main class="wrap"><p class="crumb">Tahun 1</p><h1 class="ttl">Ujian Bab 1 dan Bab 2</h1><div class="babs">${['t1b1','t1b2'].map(id=>`<button class="bab" data-a="bab" data-id="${id}"><span class="bn"><small>Bab</small>${BAB[id].n}</span><span class="bt"><b>${rich(BAB[id].t)}</b><small>${BAB[id].st.length} tahap</small></span></button>`).join('')}</div><p><button class="btn" data-a="ujiBaharu">Uji tiga soalan baharu</button></p></main>`,
+ ujianBab12:()=>`<main class="wrap"><p class="crumb">Tahun 1</p><h1 class="ttl">Ujian Tahun 1</h1><div class="babs">${['t1b1','t1b2','t1b3'].map(id=>`<button class="bab" data-a="bab" data-id="${id}"><span class="bn"><small>Bab</small>${BAB[id].n}</span><span class="bt"><b>${rich(BAB[id].t)}</b><small>${BAB[id].st.length} tahap</small></span></button>`).join('')}</div><p><button class="btn" data-a="ujiBaharu">Uji tiga soalan baharu</button></p></main>`,
  ujianBaharu:()=>'<main class="wrap"><h1 class="ttl">Tiga soalan baharu</h1><div class="babs">'+
   ['Bab 1 · Padanan cawan dan piring','Bab 1 · Bilang layang-layang','Bab 2 · Tolak mangga'].map((label,i)=>'<button class="btn" data-a="ujiBab" data-i="'+i+'">'+label+'</button>').join('')+'</div></main>',
 
@@ -1666,7 +1666,7 @@ function semakSoalan(question) {
   question.q=T(ms,question.q.en);
 }
 
-function stageBank(id,s){
+const FRACTIONS_T1=[[1,2,'satu perdua','one half'],[1,4,'satu perempat','one quarter'],[2,4,'dua perempat','two quarters'],[3,4,'tiga perempat','three quarters']]; BAB.t1b3.st[2].t=T('Pecahan dalam kehidupan harian','Fractions in daily life'); function makePecahanT1(stage,i){   const [n,d,ms,en]=FRACTIONS_T1[i%4], variant=Math.floor(i/4), symbol=fr(n,d);   const shapes=['circle','rect','col','rect','circle'], colour=FRC[variant];   const diagram=(a,b)=>fracSvg(b,a,shapes[variant],{c:colour});   const different=FRACTIONS_T1.filter(([a,b])=>a*d!==n*b);   const literal=FRACTIONS_T1.filter(([a,b])=>a!==n||b!==d);   if(stage===0&&variant%2===0){     return mc({q:T('Pilih pecahan yang menunjukkan bahagian berlorek.','Choose the fraction that shows the shaded part.'),vis:diagram(n,d)},symbol,different.map(([a,b])=>fr(a,b)));   }   if(stage===0){     return mc({q:T('Pilih rajah yang menunjukkan '+ms+'.','Choose the diagram showing '+en+'.')},diagram(n,d),different.map(([a,b])=>diagram(a,b)));   }   if(stage===1&&variant%2===0){     return mc({q:T('Pilih nama yang sepadan dengan simbol pecahan ini.','Choose the name that matches this fraction symbol.'),eq:symbol},T(ms,en),literal.map(([, ,m,e])=>T(m,e)));   }   if(stage===1){     const alias=(n===1&&d===2)?'separuh':n===1?'suku':n===3?'tiga suku':ms;     return mc({q:T('Pilih simbol pecahan bagi '+alias+'.','Choose the fraction symbol for '+en+'.')},symbol,different.map(([a,b])=>fr(a,b)));   }   const stories=[['Aina','sekeping roti bakar','roti itu','makan','a slice of toast','the toast','ate'],['Ravi','sehelai kertas warna','kertas itu','mewarnakan','a sheet of coloured paper','the paper','coloured'],['Mei','sekeping sandwic','sandwic itu','ambil','a sandwich','the sandwich','took'],['Adam','sebatang coklat','coklat itu','makan','a bar of chocolate','the chocolate','ate'],['Sara','sehelai kain','kain itu','menggunakan','a piece of cloth','the cloth','used']];   const [name,item,obj,verb,itemEn,objEn,verbEn]=stories[variant];   const q=T(name+' membahagikan '+item+' kepada '+d+' bahagian sama besar. '+name+' '+verb+' '+n+' bahagian. Apakah pecahan '+obj+' yang '+(verb==='makan'?'dimakan':verb==='ambil'?'diambil':verb==='mewarnakan'?'diwarnakan':'digunakan')+'?',name+' divided '+itemEn+' into '+d+' equal parts. '+name+' '+verbEn+' '+n+' parts. What fraction of '+objEn+' is that?');   return mc({q,vis:diagram(n,d)},symbol,different.map(([a,b])=>fr(a,b))); } function stageBank(id,s){
   const b=BAB[id],sk=b.st[s]&&b.st[s].sk!=null?b.st[s].sk:s,k=id+'|'+sk;
   if(BANKC[k])return BANKC[k];
   const originalRandom=Math.random;
@@ -1775,7 +1775,7 @@ const playCue=beep, stopQuestionAudio=stopVoice, missingRecordings=new Set(); le
   app.onclick=e=>{const btn=e.target.closest('.smk');if(!btn)return;const q=SMK[btn.dataset.n],t0=btn.textContent;btn.textContent='⏳';
     ttsUrl(sayText(q),q.vo).then(u=>{stopVoice();curAudio=new Audio(u);curAudio.onended=()=>{btn.textContent=t0};const p=curAudio.play();btn.textContent='▶️ '+'main';if(p&&p.catch)p.catch(()=>{btn.textContent=t0})})
       .catch(er=>{btn.textContent=er&&er.message==='NONE'?'❌ Belum ada suara':'⚠️ Cuba lagi';btn.style.background=er&&er.message==='NONE'?'#9aa6bf':'#e5484d'})}}
-{const m=location.search.match(/[?&]semak=(t\db\d+)/);if(m&&['t1b1','t1b2'].includes(m[1]))semakView(m[1]);else go('ujianBab12')}
+{const m=location.search.match(/[?&]semak=(t\db\d+)/);if(m&&['t1b1','t1b2','t1b3'].includes(m[1]))semakView(m[1]);else go('ujianBab12')}
 
 }
 </script>
