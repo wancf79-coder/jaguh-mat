@@ -1674,7 +1674,7 @@ const FRACTIONS_T1=[[1,2,'satu perdua','one half'],[1,4,'satu perempat','one qua
   itemDeckReset();
   try{
     const revisions=id==='t1b2'?T1B2_REVISIONS[sk]:null;
-    const teksBM=BM_TAHUN_1[id]?.[sk];
+    const teksBM=BM_TAHUN_1[id]?.[sk]; if(id==='t1b3'){ BANKC[k]=Array.from({length:BANK_N},(_,i)=>({...makePecahanT1(s,i),vo:i%2?'m':'f',bk:k+'|'+i})); return BANKC[k]; }
     BANKC[k]=makeSet(()=>b.st[s],BANK_N,STAGE_Q).map((question,i)=>{
       question.vo=i%2?'m':'f';
       question.bk=k+'|'+i;
