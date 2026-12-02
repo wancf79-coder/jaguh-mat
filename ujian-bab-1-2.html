@@ -1737,8 +1737,38 @@ function pickBank(pools,n){ // pools: senarai bank; selang-seli suara f/m
     const q=pool.find(q=>!used.has(q.bk)&&q.vo===want)||pool.find(q=>!used.has(q.bk));if(q){used.add(q.bk);out.push(cloneQ(q))}}
   return out}
 function startStage(id,s){go('play',{id,s,mode:'stage',qs:practiceQuestions(id,s),i:0,view:0,rec:[],ok:0,score:0,streak:0,picked:null,t0:Date.now()})}
+function pickQuizQuestions(id,pools,n){
+  const key=KEY+'/quiz-cycle/'+id;
+  let saved={seen:[],last:[]};
+  try {
+    const raw=JSON.parse(localStorage.getItem(key)||'null');
+    if(Array.isArray(raw?.seen)&&Array.isArray(raw?.last))saved=raw;
+  } catch {}
+  const items=pools.map(pool=>shuf(pool.map(q=>{
+    const options=q.opts.map(x=>JSON.stringify(x)).sort();
+    const fingerprint=hstr(JSON.stringify([q.q,q.eq,q.vis,options]));
+    return {q,fingerprint};
+  })));
+  const all=items.flat();
+  const available=new Set(all.map(item=>item.fingerprint));
+  const seen=new Set(saved.seen.filter(value=>available.has(value)));
+  const last=new Set(saved.last);
+  const used=new Set(), chosen=[];
+  for(let i=0;i<Math.min(n,available.size);i++){
+    const eligible=item=>!used.has(item.fingerprint)&&!seen.has(item.fingerprint);
+    if(!all.some(eligible))seen.clear();
+    const preferred=item=>eligible(item)&&!last.has(item.fingerprint);
+    const primary=items[i%items.length];
+    const item=primary.find(preferred)||all.find(preferred)||primary.find(eligible)||all.find(eligible);
+    used.add(item.fingerprint);
+    seen.add(item.fingerprint);
+    chosen.push(cloneQ(item.q));
+  }
+  try { localStorage.setItem(key,JSON.stringify({seen:[...seen],last:[...used]})); } catch {}
+  return chosen;
+}
 function startQuiz(id){const b=BAB[id],order=shuf([...b.st.keys()]);const tl=(b.tahun===1?30:25)*1000;
-  go('play',{id,s:-1,mode:'quiz',qs:pickBank(order.map(s=>stageBank(id,s)),QUIZ_Q),i:0,view:0,rec:[],ok:0,score:0,streak:0,picked:null,tl,left:tl,t0:Date.now(),after:startTimer})}
+  go('play',{id,s:-1,mode:'quiz',qs:pickQuizQuestions(id,order.map(s=>stageBank(id,s)),QUIZ_Q),i:0,view:0,rec:[],ok:0,score:0,streak:0,picked:null,tl,left:tl,t0:Date.now(),after:startTimer})}
 function startTimer(){stopTimer();const t=++tok;let last=Date.now();timer=setInterval(()=>{if(t!==tok)return;const now=Date.now();V.left-=now-last;last=now;const el=document.getElementById('tb');if(el)el.style.width=Math.max(0,100*V.left/V.tl)+'%';if(V.left<=0){stopTimer();answer(-1)}},100)}
 function answer(k){
   if(V.v!=='play'||V.picked!=null||V.view!==V.i)return;stopTimer();stopVoice();const q=V.qs[V.i],ok=k===q.ans;V.picked=k;V.right=ok;let last=0;
